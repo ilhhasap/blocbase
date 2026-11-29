@@ -1,7 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { SHOW_SECTIONS } from "@/data/blocks";
 
 /** `/` is the component library; `/sections`, `/pricing`, `/mimic` and `/saved` are the other pages. */
-const PAGES = ["sections", "pricing", "mimic", "saved"];
+const PAGES = [...(SHOW_SECTIONS ? ["sections"] : []), "pricing", "mimic", "saved"];
 
 const TITLES: Record<string, { title: string; description: string }> = {
   sections: {

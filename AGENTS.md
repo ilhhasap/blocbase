@@ -55,7 +55,8 @@ Protect server functions with `authMiddleware` (`src/lib/auth/middleware.ts`).
 saved blocks stored under the old id need a one-off SQL update. `status: "draft"` hides a block in
 production but shows it in `npm run dev`.
 Two groups: Blocks (small components) and Sections (whole 1440 x 800 screens: `Screen` in
-`src/components/live-misc.tsx`, `minW: 1440`). Paid blocks live in the Blocks category **Signature**: give a block
+`src/components/live-misc.tsx`, `minW: 1440`). Sections are on hold until after v1 (`SHOW_SECTIONS` in
+`src/data/blocks.ts`): tab, `/sections`, their `/b/<id>` pages and search results exist only in `npm run dev`. Paid blocks live in the Blocks category **Signature**: give a block
 `premium: { price, by? }`. Their cards wear the price and copying is locked ("Signature opens soon") until
 payments exist (`onCopy` in `src/components/site.tsx`); the preview stays open.
 Signature is on hold: its block is `status: "draft"` and the chip is dev only (`SIGNATURE` in `src/data/blocks.ts`), so nothing

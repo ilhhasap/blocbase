@@ -29,7 +29,10 @@ export type Block = BlockMeta & {
 /** Top-level groups shown in the navbar. */
 export type Group = "Blocks" | "Sections";
 
-export const GROUPS: Group[] = ["Blocks", "Sections"];
+/** Sections wait until after v1: their tab, page and blocks show only in `npm run dev`. */
+export const SHOW_SECTIONS: boolean = import.meta.env?.DEV === true;
+
+export const GROUPS: Group[] = SHOW_SECTIONS ? ["Blocks", "Sections"] : ["Blocks"];
 
 /** Signature is on hold: its chip, like its draft blocks, shows only in `npm run dev`. */
 const SIGNATURE: Category[] = import.meta.env?.DEV === true ? ["Signature"] : [];
@@ -147,8 +150,10 @@ const ALL_BLOCKS: Block[] = [
   { id: "feedback-sheet", name: "Feedback sheet", cat: "Signature", h: 420, added: "2026-11-26", status: "draft", premium: { price: 12 } },
 ];
 
-/** The blocks visitors see: drafts only appear while running `npm run dev`. */
-export const BLOCKS: Block[] = ALL_BLOCKS.filter((block) => !isDraft(block) || import.meta.env?.DEV === true);
+/** The blocks visitors see: drafts and (until after v1) sections only appear while running `npm run dev`. */
+export const BLOCKS: Block[] = ALL_BLOCKS.filter(
+  (block) => (!isDraft(block) || import.meta.env?.DEV === true) && (SHOW_SECTIONS || groupOf(block.cat) !== "Sections"),
+);
 
 /** The block id for `id`, following an old alias; `null` when there is no such block. */
 export const resolveBlockId = (id: string) => canonicalId(BLOCKS, id);
