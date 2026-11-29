@@ -12,6 +12,7 @@ import { releaseCopy, reserveCopy } from "@/lib/copy-gate";
 import { blockPopularity } from "@/lib/popularity";
 import { isSortMode, needsCounts, sortBlocks, type Popularity, type SortMode } from "@/lib/sort-blocks";
 import { FREE_COPIES } from "@/lib/copy-limit";
+import { SearchHint } from "@/components/search-hint";
 import { listSavedBlocks, mergeSavedBlocks, setSavedBlock } from "@/lib/saved";
 import { recordCopyEvent, recordCopyFailureEvent } from "@/lib/stats";
 import { BlockView } from "@/components/block-view";
@@ -240,12 +241,6 @@ async function convertKit(block: Block, kit: HTMLElement): Promise<string> {
 export function Site() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  // The shortcut hint reads ⌘ K on a Mac; detected after mount so the server and first render agree.
-  const [isMac, setIsMac] = useState(false);
-  useEffect(() => {
-    const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform;
-    setIsMac(/mac|iphone|ipad/i.test(platform));
-  }, []);
   // The page comes from the URL: `/` components, `/sections`, `/pricing`.
   // `/b/<id>` is the same library with that block's editor open on top.
   const { page: pageParam, id: blockParam } = useParams({ strict: false }) as { page?: string; id?: string };
@@ -713,21 +708,23 @@ export function Site() {
           </nav>
         </div>
         <label className="find">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M10.5 10.5 13 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M12.3 12.3 16 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
-          <input
-            ref={findRef}
-            value={query}
-            placeholder="Search"
-            aria-label="Search blocks"
-            onChange={(event) => {
-              setQuery(event.target.value);
-              if (event.target.value) setCat(null);
-              if (ownPage) void navigate({ to: "/{-$page}", params: { page: undefined } });
-            }}
-          />
+          <span className="find-field">
+            <input
+              ref={findRef}
+              value={query}
+              aria-label="Search blocks"
+              onChange={(event) => {
+                setQuery(event.target.value);
+                if (event.target.value) setCat(null);
+                if (ownPage) void navigate({ to: "/{-$page}", params: { page: undefined } });
+              }}
+            />
+            {query ? null : <SearchHint />}
+          </span>
           {query ? (
             <button
               type="button"
@@ -737,9 +734,7 @@ export function Site() {
             >
               Clear
             </button>
-          ) : (
-            <span className="kbd">{isMac ? "⌘ K" : "Ctrl K"}</span>
-          )}
+          ) : null}
         </label>
         <div className="tools">
           <AuthSlot
