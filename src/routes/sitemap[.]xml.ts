@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BLOCKS } from "@/data/blocks";
+import { BLOCKS, SHOW_SECTIONS } from "@/data/blocks";
 
-const PAGES = ["/", "/sections", "/pricing", "/mimic"];
+const PAGES = ["/", ...(SHOW_SECTIONS ? ["/sections"] : []), "/pricing", "/mimic"];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

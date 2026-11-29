@@ -739,7 +739,7 @@ export function Site() {
         <div className="tools">
           <AuthSlot
             onLogin={() => setAuth({ mode: "login" })}
-            savedCount={saved.length}
+            savedCount={BLOCKS.filter((block) => saved.includes(block.id)).length}
             layout={layout}
             onLayout={pickLayout}
             colsPref={colsPref}
