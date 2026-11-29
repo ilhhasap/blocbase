@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 // Every phrase has to find something: they are names of published blocks.
-const HINTS = ["pricing card", "login form", "bar chart", "voice button", "navbar", "calendar", "toast", "hero"];
+const HINTS = ["pricing card", "login form", "bar chart", "voice button", "navbar", "calendar", "toast"];
 
 /** The search field's changing placeholder. A component of its own, so only it re-renders on each change. */
 export function SearchHint() {
