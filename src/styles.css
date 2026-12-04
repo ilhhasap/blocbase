@@ -5681,3 +5681,10 @@ body {
     width: 320px;
   }
 }
+
+/* Phones: keep a tall block clear of the Light/Dark switch and "Copy code" in the editor's preview. */
+@media (max-width: 860px) {
+  .bench-canvas {
+    padding-block: 60px;
+  }
+}
