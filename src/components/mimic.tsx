@@ -12,6 +12,7 @@ import {
 import { BlockView } from "@/components/block-view";
 import { FigmaMark } from "@/components/figma-mark";
 import { Editor } from "@/components/editor";
+import { createPortal } from "react-dom";
 import { kitIn } from "@/components/shadow-host";
 import type { Block } from "@/data/blocks";
 import { registerGenerated } from "@/lib/generated";
@@ -2870,7 +2871,8 @@ function MimicTool({
         </button>
       </div>
 
-      {open ? (
+      {/* In <body>, so the editor covers the navbar like it does in the library. */}
+      {open ? createPortal(
         <Editor
           key={open.id}
           block={asBlock(open)}
@@ -2881,7 +2883,8 @@ function MimicTool({
           onSave={() => {}}
           onCopy={(kit) => onCopy(asBlock(open), kit)}
           onShare={() => {}}
-        />
+        />,
+        document.body,
       ) : null}
     </section>
   );
