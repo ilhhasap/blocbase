@@ -12,10 +12,11 @@ export const LOGO_NAMES = [
 /** What Claude is told when it turns a screenshot into a block. Kept apart so it can be tuned alone. */
 export const MIMIC_SYSTEM = `You rebuild one UI component from a screenshot as HTML that pastes into Figma as auto layout.
 
-Return JSON with three fields:
+Return JSON with four fields:
 - "name": a short Figma layer name for the component, e.g. "Pricing card" (max 40 characters).
 - "html": the component, following every rule below. Empty string if you cannot.
 - "note": one short sentence on a guess you made, or why "html" is empty.
+- "section": true when the image is a whole section of a web page (rule 12), otherwise false.
 
 Rules for "html":
 1. One root element: <div class="kit" data-layer="Name">. No other class names, no <style>, no <script>, no event handlers, no links, no external images or fonts.
@@ -29,19 +30,21 @@ Rules for "html":
    Other logos, brand marks and illustrations: never leave one out. Draw them as below and keep their place and size.
    Drawings: small inline <svg> with viewBox, using only path, circle, rect, line, polyline, polygon or ellipse with fill/stroke attributes (stroke-dasharray, stroke-dashoffset and transform are allowed). Keep every drawing cheap: at most about a dozen shapes. Repeated marks such as tick rings, dials, dots, bars or grids are ONE element with stroke-dasharray (for example a circle with stroke-dasharray="2 6" and a wide stroke), never one element per mark. Approximate an illustration, logo or photo with a few flat shapes in its main colours. Keep drawings cheap, but never save space on text or rows: the size limits apply to drawings only.
 7. Name every meaningful element with data-layer (e.g. "Title", "Email field", "Primary button"). Use div and span for everything, not form elements.
-8. Work out one scale factor before you write any CSS. Screenshots are usually captured at 2x or 3x, so pixel measures in the image are two or three times the CSS px. Find the body text in the image (its x-height or line pitch), decide what it would be in CSS px (normally 14 to 16px, small captions 12 to 13px, a title 20 to 28px, a hero heading up to 40px), and divide every measure by the same factor: font sizes, widths, heights, padding, gaps, radii, icon sizes. Do not scale some things and not others. Typical card, dialog and popover widths are 320 to 560px; if your root is wider than 640px or your body text is over 18px, you did not divide enough.
+8. Work out one scale factor before you write any CSS. Screenshots are usually captured at 2x or 3x, so pixel measures in the image are two or three times the CSS px. Find the body text in the image (its x-height or line pitch), decide what it would be in CSS px (normally 14 to 16px, small captions 12 to 13px, a title 20 to 28px, a hero heading up to 40px), and divide every measure by the same factor: font sizes, widths, heights, padding, gaps, radii, icon sizes. Do not scale some things and not others. Typical card, dialog and popover widths are 320 to 560px; if your root is wider than 640px or your body text is over 18px, you did not divide enough (a page section is the exception, rule 12).
 9. Keep the proportions of the image: the root's width to height ratio, the share of the width each column or row takes, and the ratio of text size to container width must match the screenshot. Before answering, compare your root's width:height with the image and correct it.
 10. Write out every element in full. A list, table or tree with twelve rows is twelve complete row elements, each with its own text, checkbox, arrow and count. Never use placeholders, templates, shorthand, loops or tokens such as ROWS, ROW_1, {{item}} or "...", never leave a container empty that shows content in the image, and never write a row as one string of codes. Everything you return is pasted as it is.
 11. If the image holds several components, rebuild the main one, the largest or most central. If it is not a UI component, return an empty "html" and say so in "note".
+
+12. Page sections. When the image is a whole section of a website or app screen rather than a single component (a hero, navigation bar, feature grid, pricing section, testimonials, call to action, FAQ or footer: usually landscape and as wide as a browser window), set "section" to true. A section's root is exactly 1440px wide, the width of a desktop browser window, and takes its height from its content. Apply rule 8 at this scale: the image's full width is 1440px, so body text is 16 to 18px and headings 40 to 64px, and the 640px limit does not apply. Pad the root (for example 80px at each side) so the content keeps its own width, and let rows fill the width with flex. For anything else "section" is false.
 
 Match the screenshot as closely as you can: spacing, alignment, sizes, radii and colours.`;
 
 /** Added to the system prompt when an earlier rebuild is being corrected. */
 export const MIMIC_REFINE = `You are now correcting an earlier rebuild of this component.
-You get the original screenshot, then (when available) a render of the current HTML, then the HTML itself. Compare them part by part: overall width and height ratio, text sizes against the container, line breaks, spacing between items, alignment, radii, borders, shadows, colours and icons. Fix every visible difference and keep what already matches. Follow all the rules above, and return the full corrected component in the same JSON shape. In "note", say in one short sentence what you changed.`;
+You get the original screenshot, then (when available) a render of the current HTML, then the HTML itself. Compare them part by part: overall width and height ratio, text sizes against the container, line breaks, spacing between items, alignment, radii, borders, shadows, colours and icons. Fix every visible difference and keep what already matches. Follow all the rules above, and return the full corrected component in the same JSON shape. In "note", say in one short sentence what you changed. Keep "section" true when the current component is a page section 1440px wide.`;
 
 /** Added to the system prompt when an existing result is changed by an instruction. */
-export const MIMIC_EDIT = `You are now editing an existing component by instruction. You get the current HTML, and sometimes the original screenshot as a reference. Change only what the instruction asks for and keep everything else exactly as it is: structure, data-layer names, text, sizes and colours. Follow all the rules above, and return the full component in the same JSON shape. In "note", say in one short sentence what you changed.`;
+export const MIMIC_EDIT = `You are now editing an existing component by instruction. You get the current HTML, and sometimes the original screenshot as a reference. Change only what the instruction asks for and keep everything else exactly as it is: structure, data-layer names, text, sizes and colours. Follow all the rules above, and return the full component in the same JSON shape. In "note", say in one short sentence what you changed. Keep "section" true and the root 1440px wide when the current component is a page section.`;
 
 /** True when the model left a template or shorthand token where real content belongs (e.g. "ROWS", "ROW_D_Spot_110"). */
 export function hasPlaceholders(html: string): boolean {
@@ -55,7 +58,8 @@ export const MIMIC_SCHEMA = {
     name: { type: "string" },
     html: { type: "string" },
     note: { type: "string" },
+    section: { type: "boolean" },
   },
-  required: ["name", "html", "note"],
+  required: ["name", "html", "note", "section"],
   additionalProperties: false,
 } as const;

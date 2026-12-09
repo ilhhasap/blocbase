@@ -13,6 +13,7 @@ import { BlockView } from "@/components/block-view";
 import { FigmaMark } from "@/components/figma-mark";
 import { Editor } from "@/components/editor";
 import { createPortal } from "react-dom";
+import { SECTION_WIDTH, widenSection } from "@/lib/mimic-section";
 import { kitIn } from "@/components/shadow-host";
 import type { Block } from "@/data/blocks";
 import { registerGenerated } from "@/lib/generated";
@@ -49,6 +50,8 @@ type Result = {
   note: string;
   /** The model that drew it, so the block says who made it. */
   model?: string;
+  /** A whole page section: drawn, shown and pasted at 1440px wide, with the height of its content. */
+  section?: boolean;
 };
 /** One block on the board: a result (or its error) that grows out of an image node. */
 type Run = {
@@ -265,6 +268,7 @@ function revive(item: Partial<Result> | undefined): Result | null {
     html,
     note: String(item.note ?? ""),
     model: isMimicModel(item.model) ? item.model : undefined,
+    section: item.section === true ? true : undefined,
   };
 }
 
@@ -447,12 +451,11 @@ function trimmed(flows: Flow[], pos: Record<string, Point>) {
   return { flows: outFlows, pos: outPos };
 }
 
-const asBlock = (result: Result): Block => ({
-  id: result.id,
-  name: result.name,
-  cat: "Card",
-  h: 240,
-});
+const asBlock = (result: Result): Block =>
+  result.section
+    ? // A section is laid out 1440px wide and scaled down to fit, like the library's sections.
+      { id: result.id, name: result.name, cat: "Hero", h: 340, minW: SECTION_WIDTH }
+    : { id: result.id, name: result.name, cat: "Card", h: 240 };
 
 /** The root width the model drew, so the block node can be as wide as the block itself. */
 function blockWidth(html: string) {
@@ -2065,14 +2068,17 @@ function MimicTool({
             );
           }),
         ]).finally(() => window.clearTimeout(giveUp));
-        const next = sanitizeBlockHtml(await expandIcons(out.html, loadLucide, loadLogo));
+        // A correction or an edit keeps a block a section even if the model forgets to say so.
+        const section = out.section === true || (pass !== "build" && run.result?.section === true);
+        const sized = section ? widenSection(out.html) : out.html;
+        const next = sanitizeBlockHtml(await expandIcons(sized, loadLucide, loadLogo));
         if (!next) throw new Error("The result could not be drawn. Try again.");
         const id = `mimic-${uid()}`;
         registerGenerated(id, next);
         setStatus((old) =>
           old ? { ...old, used: out.used, limit: out.limit } : old,
         );
-        return { id, name: out.name, html: next, note: out.note, model };
+        return { id, name: out.name, html: next, note: out.note, model, section: section || undefined };
       };
 
       const first = await request(mode, html, render);
