@@ -39,6 +39,9 @@ To turn Mimic on in production: set `VITE_MIMIC_ENABLED=true` (read at build tim
 `ANTHROPIC_API_KEY` (optionally `OPENROUTER_API_KEY`) in the Vercel project. `vite.config.ts` gives the function the
 plan's maximum duration (a rebuild takes tens of seconds), and the client keeps the screenshot plus any render under
 Vercel's 4.5 MB request limit, so keep those two numbers in `src/components/mimic.tsx` and `mimic.server.ts` in step.
+Page sections: the model sets `section: true` for a hero, footer and the like and draws it 1440px wide (`widenSection` in
+`src/lib/mimic-section.ts` raises a narrower root to 1440); the editor and the Figma paste keep that width, the height follows the
+content. `MIMIC_MOCK_SECTION=true` makes the mock answer a section.
 Locally `MIMIC_MOCK=true` returns a stand-in block without calling the model. The model's HTML is rebuilt from an
 allow-list in `src/lib/mimic-html.ts` before it is drawn.
 Remake icons: the model names a Lucide icon (`<svg data-icon="search">`) and `src/lib/mimic-icons.ts` puts the real
