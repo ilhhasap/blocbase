@@ -45,6 +45,8 @@ export type MimicResult = {
   name: string;
   html: string;
   note: string;
+  /** The image is a whole page section: the client draws it 1440px wide. */
+  section: boolean;
   used: number;
   limit: number;
 };
@@ -304,6 +306,7 @@ export async function generateMimic(
         name: "Mock result",
         html: SAMPLE,
         note: "Mock mode.",
+        section: process.env.MIMIC_MOCK_SECTION === "true",
         used: 0,
         limit: CREDITS,
       };
@@ -403,6 +406,7 @@ export async function generateMimic(
             name?: unknown;
             html?: unknown;
             note?: unknown;
+            section?: unknown;
           })
         : null;
     const html = typeof parsed?.html === "string" ? parsed.html.trim() : "";
@@ -430,6 +434,7 @@ export async function generateMimic(
           : "Remake block",
       html,
       note,
+      section: parsed?.section === true,
       used: status.used,
       limit: status.limit,
     };
@@ -449,12 +454,12 @@ export async function generateMimic(
 }
 
 const JSON_ONLY =
-  '\n\nReply with exactly one JSON object and nothing else: {"name": string, "html": string, "note": string}. No markdown and no code fences.';
+  '\n\nReply with exactly one JSON object and nothing else: {"name": string, "html": string, "note": string, "section": boolean}. No markdown and no code fences.';
 
 /** Pull the JSON object out of a model reply that may wrap it in text or fences. */
 function readJson(
   text: string,
-): { name?: unknown; html?: unknown; note?: unknown } | null {
+): { name?: unknown; html?: unknown; note?: unknown; section?: unknown } | null {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
   if (start < 0 || end <= start) return null;
@@ -487,6 +492,7 @@ async function generateViaOpenRouter(
       name: "Mock result",
       html: SAMPLE,
       note: "Mock mode.",
+      section: process.env.MIMIC_MOCK_SECTION === "true",
       used: status.used,
       limit: status.limit,
     };
@@ -609,6 +615,7 @@ async function generateViaOpenRouter(
         : "Remake block",
     html,
     note,
+    section: parsed?.section === true,
     used: status.used,
     limit: status.limit,
   };
